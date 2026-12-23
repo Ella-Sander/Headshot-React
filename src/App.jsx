@@ -1,3 +1,4 @@
+import { previewUrl } from './website-preview-url.js';
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { photographers as staticPhotographers } from './data/photographers.js';
 import { buildResearchIndex, comparePhotographerPopularity, hasVerifiedPopularityEvidence, listingImageSource, matchesPhotographerFilters, mergePhotographerUpdate, popularityScore, splitDirectoryResults, verifiedPopularityEvidence, websiteHost } from './directory-utils.js';
@@ -71,8 +72,7 @@ function ListingPanelImage({ source, isPreview, isPortfolio, onError }) {
     if (!isPreview || !resolution || !imageRef.current) return;
     const panel = imageRef.current.parentElement;
     const update = () => {
-      const density = window.devicePixelRatio || 1;
-      setCanCover(resolution.width >= panel.clientWidth * density && resolution.height >= panel.clientHeight * density);
+      setCanCover(resolution.width >= panel.clientWidth && resolution.height >= panel.clientHeight);
     };
     update();
     const observer = new ResizeObserver(update);
@@ -193,6 +193,7 @@ function App() {
   const [submissionError, setSubmissionError] = useState('');
   const [submissionSending, setSubmissionSending] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [previews, setPreviews] = useState({});
   const [approvedPhotographers, setApprovedPhotographers] = useState([]);
   const [photographerUpdates, setPhotographerUpdates] = useState({});
   const [researchEvidence, setResearchEvidence] = useState([]);
@@ -208,7 +209,8 @@ function App() {
   ].map(profile => {
     const host = websiteHost(profile.source);
     const merged = { ...mergePhotographerUpdate(profile, photographerUpdates[host]) };
-    if (!String(profile.id).startsWith('submitted-')) merged.logoUrl = null;
+    const preview = previewUrl(previews[previewUrl(profile.previewSource || profile.source)]);
+    if (preview?.startsWith('https:')) merged.websitePreviewUrl = preview;
     const research = researchByHost[host];
     if (!research) return merged;
     const price = research.pricing?.['starting-price']?.price;
@@ -223,7 +225,7 @@ function App() {
       startingPriceCurrency: verifiedPrice ? currency.value : merged.startingPriceCurrency || 'USD',
       startingPriceStatus: priceStatus,
     };
-  }), [approvedPhotographers, photographerUpdates, researchByHost]);
+  }), [approvedPhotographers, photographerUpdates, researchByHost, previews]);
   const popularityCoverageCount = useMemo(() => photographers.filter(hasVerifiedPopularityEvidence).length, [photographers]);
   const neighborhoodOptions = useMemo(() => unique(photographers.map(p => p.neighborhood)), [photographers]);
   const specialtyOptions = useMemo(() => unique(photographers.flatMap(p => p.specialties)), [photographers]);
@@ -235,6 +237,12 @@ function App() {
     const errors = [];
     setDirectoryDataState({ loading: true, errors: [] });
     const requests = [
+      {
+        path: '/api/website-previews',
+        label: 'Website previews',
+        isValid: value => value !== null && typeof value === 'object' && !Array.isArray(value),
+        update: setPreviews,
+      },
       {
         path: '/api/photographers',
         label: 'Approved photographer profiles',

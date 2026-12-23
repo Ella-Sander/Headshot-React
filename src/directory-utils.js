@@ -214,8 +214,20 @@ export function listingImageSource(photographer, failedImages) {
 export function splitDirectoryResults(results, pageSize, failedImages) {
   const firstPage = [];
   const remaining = [];
+  const photos = results.filter(profile => {
+    const image = listingImageSource(profile, failedImages);
+    return image && image !== profile.logoUrl;
+  });
+  const preferred = new Set(photos.slice(0, pageSize));
+  let spare = pageSize - preferred.size;
   for (const photographer of results) {
-    const page = firstPage.length < pageSize && listingImageSource(photographer, failedImages) ? firstPage : remaining;
+    if (spare && !preferred.has(photographer) && listingImageSource(photographer, failedImages)) {
+      preferred.add(photographer);
+      spare--;
+    }
+  }
+  for (const photographer of results) {
+    const page = preferred.has(photographer) ? firstPage : remaining;
     page.push(photographer);
   }
   return { firstPage, remaining };

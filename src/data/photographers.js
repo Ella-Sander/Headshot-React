@@ -1,3 +1,4 @@
+import homepagePreviews from './homepage-previews.json' with { type: 'json' };
 ﻿import { photographerBranding } from './photographer-branding.js';
 
 // Public package information gathered from each provider's own pricing page.
@@ -471,6 +472,7 @@ export const photographers = [...originalPhotographers, ...mappedProviders].map(
     featuredPackage: { name: 'Confirm current packages', price: null, editedImages: 0, kinds: [], summary: 'Ask the studio for its current prices and inclusions.' },
   } : {}),
   ...(photographer.id === 'mark-diconzo-kmdeco' ? { previewSource: 'https://www.kmdecocreativesolutions.com/' } : {}),
+  websitePreviewUrl: homepagePreviews[photographer.id],
   logoUrl: photographerBranding[photographer.id]?.logoUrl ?? officialFaviconFor(photographer.source),
   logoKind: photographerBranding[photographer.id]?.logoUrl
     ? (/favicon|\.ico(?:\?|$)/i.test(photographerBranding[photographer.id].logoUrl) ? 'favicon' : 'brand')

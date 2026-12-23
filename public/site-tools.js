@@ -70,3 +70,40 @@
     if (enabled) window.gtag?.('event', 'budget_calculated');
   });
 })();
+
+(async () => {
+  const panels = document.querySelectorAll('[data-preview-source]');
+  if (!panels.length) return;
+  let cache = {};
+  try {
+    const response = await fetch('/api/website-previews', { signal: AbortSignal.timeout(5000) });
+    if (response.ok) cache = await response.json();
+  } catch {}
+  for (const panel of panels) {
+    const { previewSource, previewFallback, providerLogo } = panel.dataset;
+    if (!URL.canParse(previewSource)) continue;
+    const page = new URL(previewSource);
+    page.hash = '';
+    const sources = [...new Set([cache?.[page.href], previewFallback, providerLogo])]
+      .filter(url => url && URL.canParse(url) && new URL(url).protocol === 'https:');
+    const initials = panel.textContent;
+    const next = () => {
+      const source = sources.shift();
+      if (!source) {
+        panel.textContent = initials;
+        return;
+      }
+      const image = new Image();
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.referrerPolicy = 'no-referrer';
+      image.style.cssText = 'width:100%;height:100%;border-radius:8px;object-fit:' +
+        (source === providerLogo ? 'scale-down' : 'cover');
+      image.onerror = next;
+      image.src = source;
+      panel.replaceChildren(image);
+    };
+    next();
+  }
+})();

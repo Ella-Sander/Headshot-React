@@ -268,3 +268,10 @@ test('slideshow navigation wraps in both directions and handles an empty gallery
   assert.equal(nextSlideIndex(2, 3), 0);
   assert.equal(nextSlideIndex(0, 0), 0);
 });
+
+test('first page favors working previews over logos and keeps every result', () => {
+  const logo = { logoUrl: '/logo' };
+  const photo = { websitePreviewUrl: '/preview' };
+  assert.deepEqual(splitDirectoryResults([logo, photo], 1, new Set()), { firstPage: [photo], remaining: [logo] });
+  assert.deepEqual(splitDirectoryResults([logo, photo], 1, new Set(['/preview'])), { firstPage: [logo], remaining: [photo] });
+});
