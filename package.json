@@ -10,11 +10,14 @@
     "start": "vite --host 0.0.0.0",
     "build": "vite build && node scripts/prerender.mjs",
     "test": "node --test",
+    "audit:directory": "node scripts/audit-directory.mjs",
+    "gmail:oauth": "node scripts/google-gmail-oauth.mjs",
     "deploy": "npm run build && wrangler deploy",
     "preview": "npm run build && wrangler dev"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
+    "leaflet": "^1.9.4",
     "react": "latest",
     "react-dom": "latest",
     "vite": "latest"

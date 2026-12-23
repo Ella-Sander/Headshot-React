@@ -27,7 +27,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies and build site
-        run: npm ci && npm run build
+        run: npm ci && npm test && npm run build && npm run audit:directory
         env:
           SITE_URL: https://headshotscout.com
 

@@ -4,7 +4,10 @@
   "account_id": "735c5b7e1a6013843699cc6e6fb4b5f6",
   "compatibility_date": "2026-10-23",
   "main": "src/worker.js",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "triggers": { "crons": ["17 10 * * *"] },
   "workers_dev": true,
+  "preview_urls": true,
   "routes": [
     { "pattern": "headshotscout.com", "custom_domain": true },
     { "pattern": "www.headshotscout.com", "custom_domain": true }
@@ -15,7 +18,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"],
+    "run_worker_first": ["/", "/api/*", "/admin/*", "/sitemap.xml", "/guides/nyc-headshot-prices/", "/new-york/headshot-photographers", "/new-york/headshot-photographers/*", "/areas/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },

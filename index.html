@@ -14,6 +14,8 @@
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="NYC Headshot Photographers &amp; Pricing | Headshot Scout" />
     <meta name="twitter:description" content="Compare New York City headshot photographers for actors, LinkedIn, business, and teams. Browse neighborhoods, packages, and published prices." />
+    <meta name="google-adsense-account" content="ca-pub-8264205496670781" />
+    <script src="/site-tools.js" defer></script>
     <title>NYC Headshot Photographers &amp; Pricing | Headshot Scout</title>
     <link rel="canonical" href="https://headshotscout.com/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -24,7 +26,18 @@
   </head>
   <body><div id="root"></div><script type="module" src="/src/main.jsx"></script>
     <!-- Cloudflare Web Analytics -->
-    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "047e8f8d3ff2456696e23a5d9589a272"}'></script>
+    <script>
+      (() => {
+        const hostname = window.location.hostname;
+        const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0'].includes(hostname);
+        if (isLocalDev) return;
+        const script = document.createElement('script');
+        script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+        script.async = true;
+        script.dataset.cfBeacon = '{"token": "047e8f8d3ff2456696e23a5d9589a272"}';
+        document.body.appendChild(script);
+      })();
+    </script>
     <!-- End Cloudflare Web Analytics -->
   </body>
 </html>

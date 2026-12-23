@@ -296,9 +296,162 @@ const mappedProviders = [...discoveredProviders, ...verifiedBatch].map(([id, nam
     id, name, subtitle, neighborhood, city, specialties, source, checked: 'Oct 2026', description, visual,
     settings: setting.split(' + '), startingPrice: price, featuredPackage: pkg, packages: [pkg],
   };
+}).map(photographer => {
+  const verifiedAt = '2026-11-07';
+  const pricingVerifiedAt = ['mozian-media', 'emily-farthing-art'].includes(photographer.id) ? '2026-12-09'
+    : ['picme-headshots', 'xanthe-elbrick'].includes(photographer.id)
+    ? '2026-11-08'
+    : '2026-11-07';
+  const researchedPricing = {
+    'david-pexton': {
+      price: 595, sourceUrl: 'https://www.davidpexton.com/actor-headshots-nyc', pricingModel: 'per session',
+      description: 'Actor session at Redline Studios; includes two retouched finals, with additional selections $50 each.',
+      packages: [{ name: 'The Signature Session', price: 595, editedImages: 2, includesRetouched: true, kinds: ['Actor headshots'], summary: 'Up to 3 hours, unlimited wardrobe changes, a free 30-minute pre-shoot call, and 2 retouched finals; additional selections $50 each.' }],
+    },
+    'steven-rosen': {
+      price: 200, sourceUrl: 'https://www.stevenrosenphotography.com/pricing2', pricingModel: 'per session',
+      description: 'Published on-location headshot options include a 30-minute LinkedIn session and one-hour actor and corporate sessions.',
+      packages: [
+        { name: 'LinkedIn Headshots', price: 200, editedImages: 2, includesRetouched: true, kinds: ['Business headshots'], summary: '30-minute outdoor session with 2 retouched files; additional files $50 each.' },
+        { name: 'Actor Headshots', price: 400, editedImages: 3, includesRetouched: true, kinds: ['Actor headshots'], summary: 'One-hour indoor or outdoor session with 3 retouched files; additional files $50 each.' },
+        { name: 'Corporate Headshots', price: 400, editedImages: 3, includesRetouched: true, kinds: ['Business headshots'], summary: 'One-hour session with 3 retouched files; additional files $50 each.' },
+        { name: 'Actor Headshots · Two Hours', price: 600, editedImages: 6, includesRetouched: true, kinds: ['Actor headshots', 'Multi-look'], summary: 'Two-hour session with indoor and outdoor looks and 6 retouched files.' },
+      ],
+    },
+    'nyh-headshots': {
+      price: 350, sourceUrl: 'https://nyheadshots.com/actor-headshots-nyc/', pricingModel: 'per session',
+      description: 'Published NYC actor-headshot packages begin with ActorBasic; the site says it provides minimal to no retouching.',
+      packages: [
+        { name: 'ActorBasic', price: 350, editedImages: null, includesRetouched: false, kinds: ['Actor headshots'], summary: 'Up to 60 minutes, 2 looks, over 150 high-resolution images, and same-day delivery. Minimal to no retouching.' },
+        { name: 'ActorPro', price: 550, editedImages: null, includesRetouched: false, kinds: ['Actor headshots', 'Multi-look'], summary: 'Up to 90 minutes, up to 4 looks, over 250 high-resolution images, and same-day delivery. Minimal to no retouching.' },
+        { name: 'ActorMax', price: 750, editedImages: null, includesRetouched: false, kinds: ['Actor headshots', 'Multi-look'], summary: 'Up to 3 hours, up to 8 looks, over 600 high-resolution images, and same-day delivery. Minimal to no retouching.' },
+      ],
+    },
+    'coleman-photographix': {
+      price: 275, sourceUrl: 'https://www.colemanphotographix.com/actor-headshots-nyc/rates/', pricingModel: 'per session',
+      description: 'Published actor sessions start with an emergency audition/meeting package; the main Half session is identified as the most popular.',
+      packages: [
+        { name: 'Emergency', price: 275, editedImages: 1, includesRetouched: true, kinds: ['Actor headshots'], summary: 'One look, one hi-res retouched image available next day, and the full session in hi-res; for an urgent audition or meeting.' },
+        { name: 'Basic', price: 350, editedImages: 1, includesRetouched: true, kinds: ['Actor headshots'], summary: 'One hour, 1–2 looks, one hi-res retouched image, and the full session in hi-res.' },
+        { name: 'Half', price: 475, editedImages: 3, includesRetouched: true, kinds: ['Actor headshots'], summary: 'Two hours, 3 looks, 3 hi-res retouched images, and the full session in hi-res; described as the most popular session.' },
+        { name: 'Full', price: 695, editedImages: 4, includesRetouched: true, kinds: ['Actor headshots'], summary: 'Three hours, unlimited looks, 4 hi-res retouched images, and the full session in hi-res.' },
+        { name: 'Advanced', price: 875, editedImages: 6, includesRetouched: true, kinds: ['Actor headshots', 'Personal branding'], summary: 'Four hours, unlimited looks, multiple locations, 3 hi-res retouched headshots, 3 retouched celebrity-style portraits, and the full session in hi-res.' },
+      ],
+    },
+    'headshots-by-scott': {
+      price: 99, sourceUrl: 'https://headshotsbyscott.com/packages/', pricingModel: 'per session',
+      description: 'Individual studio and outdoor headshot packages begin with Bronze; team bookings are custom quoted.',
+      packages: [
+        { name: 'Bronze', price: 99, editedImages: 1, includesRetouched: true, kinds: ['Business headshots', 'Actor headshots'], summary: 'One outfit and one retouched image; includes the unedited photos, private gallery, professional lighting, and direction.' },
+        { name: 'Silver', price: 149, editedImages: 2, includesRetouched: true, kinds: ['Business headshots', 'Actor headshots'], summary: 'Two outfits and two retouched images.' },
+        { name: 'Gold', price: 199, editedImages: 3, includesRetouched: true, kinds: ['Business headshots', 'Actor headshots'], summary: 'Three outfits and three retouched images.' },
+        { name: 'Platinum', price: 249, editedImages: 4, includesRetouched: true, kinds: ['Business headshots', 'Actor headshots'], summary: 'Four outfits and four retouched images.' },
+        { name: 'Diamond', price: 299, editedImages: 5, includesRetouched: true, kinds: ['Business headshots', 'Actor headshots'], summary: 'Five outfits and five retouched images.' },
+      ],
+    },
+    'lindsay-van-norman': {
+      price: 550, sourceUrl: 'https://www.lindsayvannorman.com/sessions', pricingModel: 'per session',
+      description: 'NYC headshot sessions start with a 30-minute, one-look option; returning-client and student discounts are listed separately.',
+      packages: [
+        { name: 'One Look', price: 550, editedImages: 1, includesRetouched: true, kinds: ['Actor headshots', 'Business headshots'], summary: '30-minute session with 1 retouched image; includes a pre-shoot consultation, proofing gallery, and JPEG downloads of the full session.' },
+        { name: 'Two Looks', price: 675, editedImages: 2, includesRetouched: true, kinds: ['Actor headshots', 'Business headshots', 'Multi-look'], summary: 'One-hour session with 2 looks and 2 retouched images.' },
+        { name: 'Four-Five Looks', price: 850, editedImages: 4, includesRetouched: true, kinds: ['Actor headshots', 'Business headshots', 'Multi-look'], summary: '2.5-hour session with 4–5 looks and 4 retouched images.' },
+      ],
+    },
+    'picme-headshots': {
+      price: 275, sourceUrl: 'https://www.picmeheadshots.com/', pricingModel: 'per session',
+      description: 'The official site says individual headshot sessions start at $275; corporate/team sessions are quoted separately.',
+      packages: [{ name: 'Individual Headshot Session', price: 275, editedImages: null, includesRetouched: null, kinds: ['Business headshots', 'Personal branding'], summary: 'Officially listed individual-session starting rate. Specific session length and deliverables were not exposed in the checked page excerpt.' }],
+    },
+    'mozian-media': {
+      price: 200, sourceUrl: 'https://mozianmedia.com/', pricingModel: 'per session',
+      description: 'The Astoria studio starts at $200 for one look and one retouch. The 60- and 90-minute sessions list unlimited looks with different retouching allowances.',
+      packages: [
+        { name: 'Express', price: 200, editedImages: 1, includesRetouched: true, kinds: ['Actor headshots'], summary: '30 minutes, one look and one retouch. Additional retouches are $40 each.' },
+        { name: 'The Professional', price: 300, editedImages: 3, includesRetouched: true, kinds: ['Actor headshots'], summary: '60 minutes, unlimited looks and three retouches. Additional retouches are $40 each.' },
+        { name: 'The Marquee', price: 500, editedImages: 6, includesRetouched: true, kinds: ['Actor headshots'], summary: '90 minutes, unlimited looks and six retouches. Additional retouches are $40 each.' },
+      ],
+    },
+    'emily-farthing-art': {
+      price: 650, sourceUrl: 'https://www.emilyfarthingart.com/portfolio-build', pricingModel: 'per session',
+      description: 'Emily Farthing lists separate actor-headshot and model-portfolio sessions. The studio actor session is priced at $650 for three top changes and twelve edited or retouched images.',
+      packages: [{ name: 'Actor Headshots', price: 650, editedImages: 12, includesRetouched: true, kinds: ['Actor headshots'],
+        summary: '90-minute studio session with three top changes, 12 edited or retouched images, a download gallery and commercial usage rights.' }],
+    },
+    'xanthe-elbrick': {
+      price: 1695, sourceUrl: 'https://www.xantheelbrickphotography.com/headshots.html', pricingModel: 'per session',
+      description: 'The official page lists a $1,695 standard headshot session. The photographer states there is no post-shoot editing; additional looks are listed at $95 each.',
+      packages: [{ name: 'Standard Headshot Session', price: 1695, editedImages: null, includesRetouched: false, kinds: ['Actor headshots'], summary: '1–2 hours, up to 5 outfit changes, high-resolution images from the session; no post-shoot editing. Additional looks $95 each.' }],
+    },
+  };
+  const pricing = researchedPricing[photographer.id];
+  if (pricing) {
+    const packages = pricing.packages.map(pkg => ({
+      ...pkg,
+      currency: 'USD',
+      sourceUrl: pricing.sourceUrl,
+      verifiedAt: pricingVerifiedAt,
+    }));
+    return {
+      ...photographer,
+      checked: pricingVerifiedAt === '2026-12-09' ? 'Dec 2026' : 'Nov 2026',
+      description: pricing.description,
+      startingPrice: pricing.price,
+      startingPriceCurrency: 'USD',
+      featuredPackage: packages.reduce((lowest, pkg) => pkg.price < lowest.price ? pkg : lowest),
+      packages,
+      pricingResearch: { sourceUrl: pricing.sourceUrl, verifiedAt: pricingVerifiedAt, pricingModel: pricing.pricingModel },
+    };
+  }
+  if (photographer.id !== 'yellowbelly-photo') return photographer;
+  const pricingSourceUrl = 'https://www.yellowbellyphoto.com/new-york/packages';
+  const packages = [
+    {
+      name: 'The Reel', price: 495, currency: 'USD', editedImages: null, includesRetouched: null,
+      kinds: ['Actor headshots'], summary: '60-minute studio session; image count is not specified. Hair and makeup are not provided. Student rate: $470.',
+      sourceUrl: pricingSourceUrl, verifiedAt,
+    },
+    {
+      name: 'The Sixty', price: 525, currency: 'USD', editedImages: 3, includesRetouched: null,
+      kinds: ['Actor headshots'], summary: 'Includes 3 final edited images. Student rate: $495.',
+      sourceUrl: pricingSourceUrl, verifiedAt,
+    },
+    {
+      name: 'The Ninety', price: 625, currency: 'USD', editedImages: 5, includesRetouched: null,
+      kinds: ['Actor headshots'], summary: 'Includes 5 final edited images. Student rate: $595.',
+      sourceUrl: pricingSourceUrl, verifiedAt,
+    },
+    {
+      name: 'The Publicity', price: 1975, currency: 'USD', editedImages: 10, includesRetouched: null,
+      kinds: ['Personal branding', 'Actor headshots'], summary: 'Personal-brand package with 10 final edited images.',
+      sourceUrl: pricingSourceUrl, verifiedAt,
+    },
+  ];
+  return {
+    ...photographer,
+    checked: 'Nov 2026',
+    city: 'New York',
+    description: 'Yellowbelly’s New York studio publishes actor-headshot and reel packages. The cheapest regular listed package is The Reel at $495; a $470 student rate is shown separately.',
+    settings: ['Studio'],
+    startingPrice: 495,
+    startingPriceCurrency: 'USD',
+    featuredPackage: packages[0],
+    packages,
+    pricingResearch: { sourceUrl: pricingSourceUrl, verifiedAt, pricingModel: 'per session' },
+  };
 });
 
 const nonProviderHosts = new Set(['www.photographer.org', 'photographer.org', 'www.bwayheadshots.com', 'bwayheadshots.com']);
+const sourceCorrections = {
+  'udb-headshots': { source: 'https://www.udbheadshots.com/', description: 'Studio actor headshots and artist portraits for NYC performers. Confirm current packages with the studio.', recheckPrice: true },
+  'match-production': { source: 'https://www.match-production.com/', description: 'Match Production offers individual headshots, team photography and editorial portraits from its Midtown studio and on location.', recheckPrice: true },
+  'james-maher': { source: 'https://jamesmaherphotography.com/business-and-executive-portraiture/' },
+  'emily-farthing-art': { source: 'https://www.emilyfarthingart.com/portfolio-build' },
+  'astoria-headshots': { sourceUnavailable: true },
+  'authentic-imagery': { sourceUnavailable: true },
+  'prince-printz-nyc': { sourceUnavailable: true },
+  'signed-nyc': { sourceUnavailable: true },
+};
 function officialFaviconFor(source) {
   try {
     const page = new URL(source);
@@ -311,6 +464,13 @@ function officialFaviconFor(source) {
 
 export const photographers = [...originalPhotographers, ...mappedProviders].map(photographer => ({
   ...photographer,
+  ...sourceCorrections[photographer.id],
+  ...(sourceCorrections[photographer.id]?.recheckPrice ? {
+    startingPrice: null,
+    packages: [{ name: 'Confirm current packages', price: null, editedImages: 0, kinds: [], summary: 'Ask the studio for its current prices and inclusions.' }],
+    featuredPackage: { name: 'Confirm current packages', price: null, editedImages: 0, kinds: [], summary: 'Ask the studio for its current prices and inclusions.' },
+  } : {}),
+  ...(photographer.id === 'mark-diconzo-kmdeco' ? { previewSource: 'https://www.kmdecocreativesolutions.com/' } : {}),
   logoUrl: photographerBranding[photographer.id]?.logoUrl ?? officialFaviconFor(photographer.source),
   logoKind: photographerBranding[photographer.id]?.logoUrl
     ? (/favicon|\.ico(?:\?|$)/i.test(photographerBranding[photographer.id].logoUrl) ? 'favicon' : 'brand')
