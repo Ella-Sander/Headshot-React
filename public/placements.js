@@ -1,20 +1,26 @@
 ﻿export const config = {
   placements: {
     '/guides/actor-headshots/': { id: 'actor', network: 'infolinks', frequency: 1 },
-    '/guides/nyc-headshot-prices/': { id: 'pricing', network: 'mediaNet', frequency: 1 },
+    '/guides/nyc-headshot-prices/': { id: 'pricing', networks: ['abscloud', 'bauval'], frequency: 1 },
   },
   networks: {
     adsense: { enabled: false, client: '', slots: {} },
     infolinks: { enabled: true, pid: 3450977, wsid: 0 },
     mediaNet: { enabled: false, cid: '', units: {}, render: null },
+    // Popunder is incompatible with the site's no-popup setting.
+    abscloud: { enabled: false, src: 'https://abscloud.org/1/b13d00cc56d913f057a5b7842c73741b', render: isolatedTag },
+    bauval: { enabled: true, src: 'https://bauval.org/14/85cf349a972d9c46c4d540be33996f11', render: isolatedTag },
   },
   affiliates: { enabled: false, offers: [] },
 };
 
-export function choose(settings, path, random = Math.random()) {
+export function choose(settings, path, random = Math.random(), consent) {
   const placement = settings.placements[path];
   if (!placement || !(random < placement.frequency && placement.frequency <= 1)) return;
-  const { network, id } = placement;
+  const { id } = placement;
+  const candidates = placement.networks?.filter(name => settings.networks[name]?.enabled &&
+    (!consent || consent[name] === true));
+  const network = candidates ? candidates[Math.floor(random / placement.frequency * candidates.length)] : placement.network;
   const provider = settings.networks[network];
   const affiliate = settings.affiliates.enabled && settings.affiliates.offers.find(item =>
     item.placements.includes(id) && item.label?.trim() && item.category &&
@@ -26,6 +32,40 @@ export function choose(settings, path, random = Math.random()) {
     network === 'mediaNet' ? provider.cid && provider.units[id] && typeof provider.render === 'function' :
     typeof provider.render === 'function');
   if (affiliate || ready) return { id, network, provider: ready ? provider : null, affiliate };
+}
+
+// Opaque origin, no popups, top navigation, forms, downloads or storage access.
+function isolatedTag(box, done, id, provider) {
+  const frame = document.createElement('iframe');
+  frame.title = 'Advertisement';
+  frame.setAttribute('sandbox', 'allow-scripts');
+  frame.referrerPolicy = 'origin';
+  frame.style.cssText = 'width:100%;height:100%;border:0;display:block';
+  frame.srcdoc = `<!doctype html><meta name="referrer" content="origin">
+    <style>body{margin:0;overflow:hidden}</style><body>
+    <script>
+      const observer = new MutationObserver(() => {
+        if ([...document.querySelectorAll('img,video,iframe,canvas,a')].some(el =>
+          el.offsetWidth >= 50 && el.offsetHeight >= 20)) {
+          observer.disconnect();
+          parent.postMessage('scout-creative', '*');
+        }
+      });
+      observer.observe(document.body, {childList:true, subtree:true, attributes:true});
+      const script = document.createElement('script');
+      script.dataset.cfasync = 'false';
+      script.src = '${provider.src}';
+      script.onerror = () => parent.postMessage('scout-no-fill', '*');
+      document.body.append(script);
+    </script>`;
+  function receive(event) {
+    if (event.source !== frame.contentWindow || !['scout-creative', 'scout-no-fill'].includes(event.data)) return;
+    window.removeEventListener('message', receive);
+    done(event.data === 'scout-creative');
+  }
+  window.addEventListener('message', receive);
+  setTimeout(() => window.removeEventListener('message', receive), 10000);
+  box.append(frame);
 }
 
 function loadScript(src, failed, crossOrigin = false) {
@@ -113,7 +153,7 @@ export function mount(choice, consent = {}) {
   } catch { done(false); }
 }
 
-const key = 'scout-infolinks-v1';
+const preferenceKey = name => 'scout-' + name + '-v1';
 const lifetime = 180 * 86400000;
 
 export function parsePreference(raw, now = Date.now()) {
@@ -125,49 +165,63 @@ export function parsePreference(raw, now = Date.now()) {
   return null;
 }
 
-function readPreference() {
+function readPreference(key) {
   try { return parsePreference(localStorage.getItem(key)); }
   catch { return null; }
 }
 
+
 async function initialize() {
-  const choice = choose(config, location.pathname);
   const panel = document.getElementById('ad-choices');
-  if (!panel || !config.networks.infolinks.enabled) {
-    if (choice) mount(choice);
+  if (!panel) return;
+  const placement = config.placements[location.pathname];
+  const labels = { infolinks: 'Infolinks', abscloud: 'abscloud.org popunder', bauval: 'bauval.org Social Bar' };
+  const names = (placement ? placement.networks || [placement.network] : Object.keys(labels))
+    .filter(name => labels[name] && config.networks[name].enabled);
+  const consent = {};
+  if (!names.length) {
+    panel.remove();
+    const choice = choose(config, location.pathname, Math.random(), consent);
+    if (choice) mount(choice, consent);
     return;
   }
-  panel.innerHTML = `<h2>Advertising choices</h2>
-    <p>Allow Infolinks and its advertising partners to use cookies, device identifiers, your IP address and browsing activity to personalize and measure ads on the actor guide? You can use the whole site without ads.</p>
-    <p>We remember your choice on this browser for 180 days. Change it here or in <a href="/privacy/#ad-choices">Privacy</a> at any time. <a href="https://www.infolinks.com/privacy-policy/" rel="noreferrer">Infolinks privacy policy</a></p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <button type="button" disabled>Allow Infolinks ads</button>
-      <button type="button">Reject ads</button>
-    </div><p role="status">Ads are off while we check availability.</p>`;
-  const [accept, reject] = panel.querySelectorAll('button');
-  const status = panel.querySelector('[role=status]');
-  for (const button of [accept, reject]) {
-    button.style.cssText = 'padding:12px 16px;border:1px solid #264b3b;background:white;color:#264b3b;border-radius:6px;font:inherit;cursor:pointer';
-  }
+  panel.innerHTML = '<h2>Advertising choices</h2>' +
+    '<p>Choose which providers may use cookies, device identifiers, your IP address and browsing activity to personalize and measure ads. Infolinks runs on the actor guide. The pricing guide can show a Social Bar ad from bauval.org. You can use the whole site without ads.</p>' +
+    '<p>We remember each choice on this browser for 180 days. Withdraw permission here or in <a href="/privacy/#ad-choices">Privacy</a> at any time. <a href="https://www.infolinks.com/privacy-policy/" rel="noreferrer">Infolinks privacy policy</a></p>';
   const reload = () => location.reload();
   let eligible = false;
   let changed = false;
-  function save(allowed) {
-    if (allowed && !eligible) return;
-    changed = true;
-    try {
-      localStorage.setItem(key, JSON.stringify({ allowed, time: Date.now() }));
-      if (readPreference()?.allowed !== allowed) throw Error();
-      reload();
-    } catch {
-      status.textContent = 'Your browser could not save this choice. Clear site data to remove saved permissions.';
-      if (!allowed && window.infolinks_pid) location.replace('/privacy/#ad-choices');
+  const controls = names.map(name => {
+    const key = preferenceKey(name);
+    const row = document.createElement('div');
+    row.innerHTML = '<div style="display:flex;gap:12px;flex-wrap:wrap">' +
+      '<button type="button" disabled>Allow ' + labels[name] + ' ads</button>' +
+      '<button type="button">Reject ' + labels[name] + ' ads</button></div>' +
+      '<p role="status">Ads are off while we check availability.</p>';
+    panel.append(row);
+    const [accept, reject] = row.querySelectorAll('button');
+    const status = row.querySelector('[role=status]');
+    for (const button of [accept, reject]) {
+      button.style.cssText = 'padding:12px 16px;border:1px solid #264b3b;background:white;color:#264b3b;border-radius:6px;font:inherit;cursor:pointer';
     }
-  }
-  accept.onclick = () => save(true);
-  reject.onclick = () => save(false);
+    function save(allowed) {
+      if (allowed && !eligible) return;
+      changed = true;
+      try {
+        localStorage.setItem(key, JSON.stringify({ allowed, time: Date.now() }));
+        if (readPreference(key)?.allowed !== allowed) throw Error();
+        reload();
+      } catch {
+        status.textContent = 'Your browser could not save this choice. Clear site data to remove saved permissions.';
+        if (!allowed && placement) location.replace('/privacy/#ad-choices');
+      }
+    }
+    accept.onclick = () => save(true);
+    reject.onclick = () => save(false);
+    return { name, key, accept, status };
+  });
   window.addEventListener('storage', event => {
-    if (event.key === key || event.key === null) reload();
+    if (event.key === null || controls.some(c => c.key === event.key)) reload();
   });
   window.addEventListener('pageshow', event => { if (event.persisted) reload(); });
   try {
@@ -176,21 +230,24 @@ async function initialize() {
       navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1';
   } catch {}
   if (changed) return;
-  const preference = readPreference();
-  const allowed = eligible && preference?.allowed === true;
-  accept.disabled = !eligible;
-  status.textContent = !eligible ? 'Ads are blocked by your privacy settings or region, or eligibility could not be verified.' :
-    allowed ? 'Infolinks ads are allowed. Reject ads to withdraw permission.' :
-    preference ? 'You rejected ads.' : 'Ads are off unless you allow them.';
-  if (preference) {
-    const expire = () => {
-      const remaining = preference.time + lifetime - Date.now();
-      if (remaining <= 0) reload();
-      else setTimeout(expire, Math.min(remaining, 86400000));
-    };
-    expire();
+  for (const { name, key, accept, status } of controls) {
+    const preference = readPreference(key);
+    consent[name] = eligible && preference?.allowed === true;
+    accept.disabled = !eligible;
+    status.textContent = !eligible ? 'Ads are blocked by privacy settings, region or unavailable eligibility checks.' :
+      consent[name] ? labels[name] + ' ads are allowed. Reject to withdraw permission.' :
+      preference ? labels[name] + ' ads rejected.' : 'Off unless you allow this provider.';
+    if (preference) {
+      const expire = () => {
+        const remaining = preference.time + lifetime - Date.now();
+        if (remaining <= 0) reload();
+        else setTimeout(expire, Math.min(remaining, 86400000));
+      };
+      expire();
+    }
   }
-  if (choice) mount(choice, { infolinks: allowed });
+  const choice = choose(config, location.pathname, Math.random(), consent);
+  if (choice) mount(choice, consent);
 }
 
 if (typeof document !== 'undefined') initialize();

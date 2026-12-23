@@ -72,3 +72,18 @@ test('sample distribution, average and date disappear or refresh on expiry', () 
   assert.ok(html.includes('Calculated 2026-12-23'));
   assert.doesNotMatch(priceReport(photographers, [], Date.parse('2027-06-01')), /average|Under \$300/);
 });
+
+test('pricing tags rotate only among individually accepted vendors', () => {
+  const path = '/guides/nyc-headshot-prices/';
+  assert.equal(choose(config, path, 0, { abscloud: true }), undefined);
+  const settings = { ...config, networks: { ...config.networks, abscloud: { ...config.networks.abscloud, enabled: true } } };
+  assert.equal(choose(config, path, 0, { infolinks: true }), undefined);
+  for (const network of ['abscloud', 'bauval']) {
+    for (const random of [0, 0.99]) {
+      assert.equal(choose(settings, path, random, { [network]: true }).network, network);
+    }
+  }
+  const both = { abscloud: true, bauval: true };
+  assert.equal(choose(settings, path, 0, both).network, 'abscloud');
+  assert.equal(choose(config, path, 0.99, both).network, 'bauval');
+});
